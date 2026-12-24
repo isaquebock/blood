@@ -3,9 +3,19 @@ namespace placar
 
 const ESQUEMA: str = "CREATE TABLE IF NOT EXISTS pontos(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, pontos INTEGER NOT NULL, nivel INTEGER NOT NULL)"
 
+/// Uma linha do ranking.
+@derive(std.Json, sql.Row, Eq, Show)
+pub struct Ponto {
+    id: i64,
+    nome: str,
+    pontos: i64,
+    nivel: i64,
+}
+
 pub fn rotas() -> Vec<http.Endpoint> {
     [
         http.get_route("/api/saude"),
+        http.get_route("/api/pontos"),
     ]
 }
 
@@ -13,9 +23,30 @@ pub fn preparar_banco() needs { sql.Db } fails { sql.Error } {
     sql.exec_script(ESQUEMA)?
 }
 
+priv fn listar(limite: i64) -> Vec<Ponto> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT id, nome, pontos, nivel FROM pontos ORDER BY pontos DESC, id LIMIT $limite".query_as<Ponto>()?
+}
+
+/// Lê `?limite=N`, de 1 a 100 (padrão 10).
+priv fn ler_limite(req: http.Request) -> Option<i64> {
+    let q: str = std.bytes.to_str(req.query()) ?? ""
+    let texto: str = try { std.url.query_param(q, "limite")? } catch {
+        std.NotFound {} => return .Some(10),
+        std.Malformed { .. } => return .None,
+    }
+    let n: i64 = std.num.parse_i64(texto) catch { _ => return .None }
+    if n < 1 || n > 100 { .None } else { .Some(n) }
+}
+
 priv fn despachar(pasta: str, req: http.Request) -> http.Response needs { sql.Db, std.sys.Fs } fails { sql.Error } {
     match req.route_id() {
         0u32 => http.Response.json(200, Saude { ok: true }),
+        1u32 => {
+            let .Some(limite) = ler_limite(req) else {
+                return http.Response.error_json(400, "limite_invalido", "limite precisa ser de 1 a 100")
+            }
+            http.Response.json(200, listar(limite)?)
+        },
         _ => http.Response.error_json(404, "nao_encontrado", "rota não encontrada"),
     }
 }
