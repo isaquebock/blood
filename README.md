@@ -63,3 +63,10 @@ dist/placar
 A API não tem login e confia na pontuação que o navegador envia. Por isso ela só escuta em `127.0.0.1`.
 
 No jogo, setas ou WASD movem, espaço atira e P pausa. No celular, arraste o dedo.
+
+## Testes
+
+```sh
+blood check
+blood test
+```
