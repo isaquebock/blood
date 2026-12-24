@@ -69,6 +69,16 @@ addEventListener('keydown', (ev) => {
 });
 addEventListener('keyup', (ev) => teclas.delete(ev.code));
 
+const ponto = (ev) => {
+  const r = canvas.getBoundingClientRect();
+  // No toque, a célula fica um pouco acima do dedo para continuar visível.
+  const acima = ev.pointerType === 'touch' ? 60 : 0;
+  return { x: (ev.clientX - r.left) * LARGURA / r.width, y: (ev.clientY - r.top) * ALTURA / r.height - acima };
+};
+canvas.addEventListener('pointerdown', (ev) => { canvas.setPointerCapture(ev.pointerId); dedo = ponto(ev); });
+canvas.addEventListener('pointermove', (ev) => { if (dedo) dedo = ponto(ev); });
+for (const fim of ['pointerup', 'pointercancel']) canvas.addEventListener(fim, () => { dedo = null; });
+
 try {
   const { instance } = await WebAssembly.instantiateStreaming(fetch('leucocito.wasm'));
   blood = instance.exports;
