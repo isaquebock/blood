@@ -76,3 +76,15 @@ test "um nome com SQL é só texto" {
         }
     }
 }
+
+test "serve o jogo com o tipo certo" {
+    provide { std.sys.Clock.Fixed, std.sys.MemFs, std.sys.Stdio.Capture, sql.sqlite.Memory } {
+        let rs: http.Router = http.Router.compile(rotas().view_of())?
+        std.sys.Fs.make_dir_all("jogo")?
+        std.sys.write_text("jogo/leucocito.wasm", "asm")?
+        provide { Servico(move "jogo") } {
+            assert chamar(rs, "GET", "/leucocito.wasm", "").contains("application/wasm")
+            assert chamar(rs, "GET", "/jogo.js", "").starts_with("HTTP/1.1 404")
+        }
+    }
+}
