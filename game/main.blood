@@ -91,6 +91,7 @@ pub fn passo(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: 
         st[SURGE] = limitar(1.05 - st[NIVEL] * 0.07, 0.3, 2.0)
     }
     mover_tiros(mut st, dt)
+    mover_corpos(mut st, dt)
 }
 
 priv fn mover_jogador(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: u32, dt: f64) {
@@ -162,6 +163,52 @@ priv fn mover_tiros(mut st: [f64], dt: f64) {
             st[t + 2] -= 560.0 * dt
             if st[t + 2] < -10.0 { st[t] = 0.0 }
         }
+    }
+}
+
+priv fn perto(ax: f64, ay: f64, bx: f64, by: f64, r: f64) -> bool {
+    (ax - bx) * (ax - bx) + (ay - by) * (ay - by) < r * r
+}
+
+priv fn mover_corpos(mut st: [f64], dt: f64) {
+    for i in 0..N_CORPOS {
+        let c: u64 = CORPOS + i * 6
+        if st[c] == 0.0 || st[FASE] != JOGANDO { continue }
+        let tipo: f64 = st[c]
+        let inimigo: bool = tipo == VIRUS || tipo == VIRUS_GRANDE
+        st[c + 2] += st[c + 3] * dt
+        if inimigo {
+            let onda: f64 = (st[TEMPO] * 2.0 + i.to_f64()).sin() * 40.0 * dt
+            st[c + 1] = limitar(st[c + 1] + onda, 50.0, L - 50.0)
+        }
+        let x: f64 = st[c + 1]
+        let y: f64 = st[c + 2]
+
+        if y > A + 30.0 {
+            st[c] = 0.0
+            if inimigo { perder_vida(mut st) }
+            continue
+        }
+        if perto(x, y, st[X], st[Y], st[c + 4] + RAIO) {
+            if inimigo && st[ESCUDO] <= 0.0 {
+                st[c] = 0.0
+                estourar(mut st, x, y, 1.0)
+                perder_vida(mut st)
+                continue
+            }
+        }
+    }
+}
+
+priv fn perder_vida(mut st: [f64]) {
+    st[VIDAS] -= 1.0
+    st[COMBO] = 1.0
+    st[ESCUDO] = 1.5
+    if st[VIDAS] <= 0.0 {
+        st[VIDAS] = 0.0
+        st[FASE] = FIM
+        estourar(mut st, st[X], st[Y], 4.0)
+        estourar(mut st, st[X], st[Y], 4.0)
     }
 }
 
