@@ -59,3 +59,10 @@ test "adiciona, filtra, resume e remove" {
         assert erro_de(["rm", "99"]) == "não existe gasto com id 99"
     }
 }
+
+test "recusa data inválida sem gravar nada" {
+    provide { std.sys.MemFs } {
+        assert erro_de(["add", "5", "x", "-d", "2026-02-30"]).starts_with("data inválida")
+        assert !std.sys.Fs.exists("g.json")?
+    }
+}
