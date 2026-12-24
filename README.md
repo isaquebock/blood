@@ -70,3 +70,10 @@ No jogo, setas ou WASD movem, espaço atira e P pausa. No celular, arraste o ded
 blood check
 blood test
 ```
+
+## O que aprendi sobre a Blood
+
+- **Um build por vez.** Dois `blood build` simultâneos no mesmo workspace fazem um deles falhar.
+- **Dependências não têm permissão por padrão.** Rede, arquivos e relógio são liberados um a um em `package.blood` e `workspace.blood`.
+- **Testes sem mocks.** `std.sys.MemFs` e `sql.sqlite.Memory` trocam disco e banco por versões em memória.
+- **Funções com `@export` não podem ser chamadas de dentro da Blood.** Por isso `game/exports.blood` só repassa para `game/main.blood`.
