@@ -54,6 +54,15 @@ function quadro(agora) {
   requestAnimationFrame(quadro);
 }
 
+function comecar() {
+  if (!pausado) blood.jogo_novo(st.p, st.n, crypto.getRandomValues(new Uint32Array(1))[0]);
+  pausado = false;
+  $('painel').hidden = true;
+  $('jogar').blur();
+}
+
+$('jogar').addEventListener('click', comecar);
+
 try {
   const { instance } = await WebAssembly.instantiateStreaming(fetch('leucocito.wasm'));
   blood = instance.exports;
