@@ -88,3 +88,14 @@ test "serve o jogo com o tipo certo" {
         }
     }
 }
+
+test "uma falha do banco vira 500 e fica registrada" {
+    provide { std.sys.Clock.Fixed, std.sys.MemFs, std.sys.Stdio.Capture, sql.sqlite.Memory } {
+        let rs: http.Router = http.Router.compile(rotas().view_of())?
+        provide { Servico(move "jogo") } {
+            // Sem preparar_banco, a tabela não existe.
+            assert chamar(rs, "GET", "/api/pontos", "").starts_with("HTTP/1.1 500")
+            assert std.sys.Stdio.Capture.stderr_text()?.contains("erro no banco")
+        }
+    }
+}
