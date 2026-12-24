@@ -86,6 +86,28 @@ function terminar() {
   mostrar('Fim de jogo', `Você fez ${pontos} pontos no nível ${verEstado()[NIVEL]}.`, 'Jogar de novo', pontos > 0);
 }
 
+async function pedir(caminho, opcoes) {
+  const r = await fetch(caminho, opcoes);
+  if (!r.ok) throw new Error((await r.json()).message ?? `erro ${r.status}`);
+  return r.json();
+}
+
+async function carregarRanking() {
+  try {
+    const lista = await pedir('api/pontos?limite=10');
+    $('ranking').replaceChildren(...lista.map(({ nome, pontos }) => {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.textContent = pontos;
+      li.append(nome, span);
+      return li;
+    }));
+    $('aviso').textContent = lista.length ? '' : 'Ninguém pontuou ainda.';
+  } catch {
+    $('aviso').textContent = 'Ranking indisponível. Dá para jogar mesmo assim.';
+  }
+}
+
 $('jogar').addEventListener('click', comecar);
 addEventListener('keydown', (ev) => {
   if (!$('painel').hidden) return; // digitando o nome ou usando os botões
@@ -122,3 +144,4 @@ try {
   $('texto').textContent = `O jogo não carregou: ${erro.message}`;
   $('jogar').hidden = true;
 }
+carregarRanking();
