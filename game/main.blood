@@ -313,3 +313,27 @@ priv fn disco(mut tela: [u32], cx: f64, cy: f64, r: f64, c: Cor, alfa: f64, volu
         }
     }
 }
+
+/// Desenha o quadro inteiro em `tela` (480 x 640 pixels RGBA).
+pub fn desenhar(st: [f64], mut tela: [u32]) {
+    let t: f64 = st[TEMPO]
+    for y in 0..ALTURA {
+        let onda: f64 = (y.to_f64() * 0.018 - t * 1.6).sin() * 7.0
+        for x in 0..LARGURA {
+            let borda: f64 = x.to_f64().min(L - x.to_f64()) + onda
+            let c: Cor = if borda < 24.0 {
+                Cor { r: 118.0 + borda * 2.0, g: 22.0 + borda * 0.6, b: 38.0 + borda * 0.6 }
+            } else {
+                let fundo: f64 = limitar((borda - 24.0) / 150.0, 0.0, 1.0)
+                Cor { r: 62.0 - fundo * 30.0, g: 9.0, b: 24.0 - fundo * 4.0 }
+            }
+            tela[y * LARGURA + x] = empacotar(c)
+        }
+    }
+    // Plasma ao fundo, só para dar sensação de fluxo.
+    for i in 0..14 {
+        let n: f64 = i.to_f64()
+        let y: f64 = (n * 97.0 + t * (40.0 + n * 5.0)) % (A + 60.0) - 30.0
+        disco(mut tela, 60.0 + (n * 73.0) % 360.0, y, 5.0 + n % 4.0 * 3.0, Cor { r: 150.0, g: 30.0, b: 50.0 }, 0.18, 0.0)
+    }
+}
