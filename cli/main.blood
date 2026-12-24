@@ -10,3 +10,35 @@ pub struct Gasto {
     categoria: str,
     descricao: str,
 }
+
+/// Um erro para mostrar a quem está usando o programa.
+@derive(Eq, Show)
+pub struct Erro { mensagem: str }
+
+/// Lê `25`, `25,9` ou `25.90` como centavos.
+pub fn ler_valor(texto: str) -> u64 fails { Erro } {
+    let limpo: str = texto.trim().replace(",", ".")
+    let partes: Vec<str> = limpo.split(".")
+    let invalido: str = "valor inválido: '$texto' (use, por exemplo, 25,90)"
+    if partes.len() > 2 || !so_digitos(partes[0]) { fail Erro { mensagem: invalido } }
+    let reais: u64 = std.num.parse_u64(partes[0]) catch { _ => fail Erro { mensagem: invalido } }
+    let centavos: u64 = 0
+    if partes.len() == 2 {
+        if !so_digitos(partes[1]) || partes[1].len() > 2 { fail Erro { mensagem: invalido } }
+        centavos = std.num.parse_u64(partes[1]) catch { _ => fail Erro { mensagem: invalido } }
+        if partes[1].len() == 1 { centavos *= 10 }
+    }
+    if reais > 1_000_000_000 { fail Erro { mensagem: "valor grande demais: '$texto'" } }
+    let total: u64 = reais * 100 + centavos
+    if total == 0 { fail Erro { mensagem: "o valor precisa ser maior que zero" } }
+    total
+}
+
+priv fn so_digitos(s: str) -> bool {
+    if s.is_empty() { return false }
+    for i in 0..s.len() {
+        let b: u8 = s.byte(i)
+        if b < '0' || b > '9' { return false }
+    }
+    true
+}
