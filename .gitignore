@@ -1,0 +1,7 @@
+.blood/
+dist/
+*.db
+*.db-wal
+*.db-shm
+gastos.json
+.DS_Store
