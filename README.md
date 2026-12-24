@@ -38,3 +38,26 @@ dist/gastos rm 1
 ```
 
 Os dados ficam em `gastos.json`, na pasta atual. `GASTOS_ARQUIVO` escolhe outro arquivo.
+
+## API e jogo
+
+A API também serve o jogo. Rode na raiz do repositório e abra http://127.0.0.1:3000:
+
+```sh
+dist/placar
+```
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/saude` | Diz se a API está no ar |
+| `GET /api/pontos?limite=10` | Lista os melhores, de 1 a 100 |
+| `POST /api/pontos` | Registra `{"nome": "Ana", "pontos": 120, "nivel": 3}` |
+| `DELETE /api/pontos/{id}` | Apaga um registro |
+
+| Variável | Padrão |
+|---|---|
+| `PORTA` | `3000` |
+| `PLACAR_DB` | `placar.db` |
+| `JOGO_DIR` | `dist/jogo` |
+
+A API não tem login e confia na pontuação que o navegador envia. Por isso ela só escuta em `127.0.0.1`.
