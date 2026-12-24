@@ -7,3 +7,8 @@ pub fn raiz() -> u32 { TAMANHO.to_u32() }
 
 @export("jogo_novo")
 pub fn exportar_novo(mut st: [f64], semente: u32) { novo(mut st, semente) }
+
+@export("jogo_passo")
+pub fn exportar_passo(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: u32, dt: f64) {
+    passo(mut st, dx, dy, alvo_x, alvo_y, botoes, dt)
+}
