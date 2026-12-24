@@ -34,6 +34,7 @@ pub fn rotas() -> Vec<http.Endpoint> {
         http.get_route("/api/saude"),
         http.get_route("/api/pontos"),
         http.post_route("/api/pontos").with_status(201),
+        http.delete_route("/api/pontos/{id}"),
     ]
 }
 
@@ -78,6 +79,17 @@ priv fn ler_limite(req: http.Request) -> Option<i64> {
     if n < 1 || n > 100 { .None } else { .Some(n) }
 }
 
+priv fn apagar(req: http.Request) -> http.Response needs { sql.Db } fails { sql.Error } {
+    let texto: str = req.param(0u64) ?? ""
+    let id: i64 = std.num.parse_i64(texto) catch {
+        _ => return http.Response.error_json(400, "id_invalido", "id inválido"),
+    }
+    if sql"DELETE FROM pontos WHERE id = $id".exec()? == 0 {
+        return http.Response.error_json(404, "nao_encontrado", "não existe registro com este id")
+    }
+    http.Response.no_content()
+}
+
 priv fn despachar(pasta: str, req: http.Request) -> http.Response needs { sql.Db, std.sys.Fs } fails { sql.Error } {
     match req.route_id() {
         0u32 => http.Response.json(200, Saude { ok: true }),
@@ -88,6 +100,7 @@ priv fn despachar(pasta: str, req: http.Request) -> http.Response needs { sql.Db
             http.Response.json(200, listar(limite)?)
         },
         2u32 => registrar(req.body_bytes())?,
+        3u32 => apagar(req)?,
         _ => http.Response.error_json(404, "nao_encontrado", "rota não encontrada"),
     }
 }
