@@ -85,6 +85,10 @@ pub fn passo(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: 
         st[RECARGA] = 0.16
         atirar(mut st, 0.0)
     }
+    if st[SURGE] <= 0.0 {
+        surgir(mut st)
+        st[SURGE] = limitar(1.05 - st[NIVEL] * 0.07, 0.3, 2.0)
+    }
     mover_tiros(mut st, dt)
 }
 
@@ -115,6 +119,37 @@ priv fn atirar(mut st: [f64], vx: f64) {
             st[t + 3] = vx
             return
         }
+    }
+}
+
+/// Coloca um corpo no primeiro espaço livre.
+pub fn colocar(mut st: [f64], tipo: f64, x: f64, y: f64, vy: f64) {
+    for i in 0..N_CORPOS {
+        let c: u64 = CORPOS + i * 6
+        if st[c] == 0.0 {
+            st[c] = tipo
+            st[c + 1] = x
+            st[c + 2] = y
+            st[c + 3] = vy
+            st[c + 4] = if tipo == VIRUS_GRANDE { 30.0 } else if tipo == HEMACIA { 20.0 } else if tipo == PLAQUETA { 13.0 } else { 16.0 }
+            st[c + 5] = if tipo == VIRUS_GRANDE { 5.0 } else { 1.0 }
+            return
+        }
+    }
+}
+
+priv fn surgir(mut st: [f64]) {
+    let x: f64 = 60.0 + sortear(mut st) * (L - 120.0)
+    let dado: f64 = sortear(mut st)
+    let vy: f64 = 65.0 + st[NIVEL] * 11.0 + sortear(mut st) * 45.0
+    if dado < 0.06 {
+        colocar(mut st, PLAQUETA, x, -30.0, vy)
+    } else if dado < 0.28 {
+        colocar(mut st, HEMACIA, x, -30.0, vy)
+    } else if dado < 0.42 && st[NIVEL] >= 2.0 {
+        colocar(mut st, VIRUS_GRANDE, x, -30.0, vy * 0.6)
+    } else {
+        colocar(mut st, VIRUS, x, -30.0, vy)
     }
 }
 
