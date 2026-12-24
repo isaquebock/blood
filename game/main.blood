@@ -81,6 +81,11 @@ pub fn passo(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: 
 
     for c in [RECARGA, ESCUDO, TURBO, SURGE] { st[c] = limitar(st[c] - dt, 0.0, 60.0) }
     mover_jogador(mut st, dx, dy, alvo_x, alvo_y, botoes, dt)
+    if botoes & ATIRAR != 0 && st[RECARGA] <= 0.0 {
+        st[RECARGA] = 0.16
+        atirar(mut st, 0.0)
+    }
+    mover_tiros(mut st, dt)
 }
 
 priv fn mover_jogador(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: u32, dt: f64) {
@@ -98,4 +103,28 @@ priv fn mover_jogador(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64,
     }
     st[X] = limitar(st[X] + vx * passo_max, 24.0 + RAIO, L - 24.0 - RAIO)
     st[Y] = limitar(st[Y] + vy * passo_max, A * 0.4, A - RAIO - 8.0)
+}
+
+priv fn atirar(mut st: [f64], vx: f64) {
+    for i in 0..N_TIROS {
+        let t: u64 = TIROS + i * 4
+        if st[t] == 0.0 {
+            st[t] = 1.0
+            st[t + 1] = st[X]
+            st[t + 2] = st[Y] - RAIO
+            st[t + 3] = vx
+            return
+        }
+    }
+}
+
+priv fn mover_tiros(mut st: [f64], dt: f64) {
+    for i in 0..N_TIROS {
+        let t: u64 = TIROS + i * 4
+        if st[t] != 0.0 {
+            st[t + 1] += st[t + 3] * dt
+            st[t + 2] -= 560.0 * dt
+            if st[t + 2] < -10.0 { st[t] = 0.0 }
+        }
+    }
 }
