@@ -43,3 +43,12 @@ test "o vírus grande aguenta cinco tiros" {
     avancar(mut st, 1.0, 1)
     assert st[PONTOS] == 50.0
 }
+
+test "acertar uma hemácia tira pontos e zera o combo" {
+    let st: Vec<f64> = arena()
+    st[PONTOS] = 100.0
+    st[COMBO] = 4.0
+    colocar(mut st, HEMACIA, CENTRO_X, INICIO_Y - 200.0, 0.0)
+    avancar(mut st, 1.0, 1)
+    assert st[PONTOS] == 70.0 && st[COMBO] == 1.0 && st[VIDAS] == 3.0
+}
