@@ -337,6 +337,20 @@ pub fn desenhar(st: [f64], mut tela: [u32]) {
         disco(mut tela, 60.0 + (n * 73.0) % 360.0, y, 5.0 + n % 4.0 * 3.0, Cor { r: 150.0, g: 30.0, b: 50.0 }, 0.18, 0.0)
     }
     for i in 0..N_CORPOS { desenhar_corpo(st, mut tela, CORPOS + i * 6, t) }
+    for i in 0..N_TIROS {
+        let s: u64 = TIROS + i * 4
+        if st[s] != 0.0 {
+            disco(mut tela, st[s + 1], st[s + 2], 9.0, Cor { r: 90.0, g: 220.0, b: 255.0 }, 0.25, 0.0)
+            disco(mut tela, st[s + 1], st[s + 2], 4.0, Cor { r: 215.0, g: 250.0, b: 255.0 }, 1.0, 0.0)
+        }
+    }
+    for i in 0..N_PARTICULAS {
+        let p: u64 = PARTICULAS + i * 6
+        if st[p] > 0.0 {
+            let c: Cor = if st[p + 5] == 1.0 { Cor { r: 150.0, g: 235.0, b: 90.0 } } else if st[p + 5] == 2.0 { Cor { r: 235.0, g: 60.0, b: 60.0 } } else if st[p + 5] == 3.0 { Cor { r: 255.0, g: 210.0, b: 90.0 } } else { Cor { r: 240.0, g: 235.0, b: 255.0 } }
+            disco(mut tela, st[p + 1], st[p + 2], 1.0 + st[p] * 6.0, c, limitar(st[p] * 2.0, 0.0, 1.0), 0.0)
+        }
+    }
 }
 
 priv fn desenhar_corpo(st: [f64], mut tela: [u32], c: u64, t: f64) {
