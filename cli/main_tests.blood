@@ -9,3 +9,9 @@ test "lê valores em reais" {
     assert ler_valor("0,05")? == 5
     assert recusa("") && recusa("abc") && recusa("1,234") && recusa("-5") && recusa("0") && recusa("1,2,3")
 }
+
+test "formata em reais" {
+    assert formatar(5) == "R$$ 0,05"
+    assert formatar(123456) == "R$$ 1.234,56"
+    assert formatar(100000000) == "R$$ 1.000.000,00"
+}
