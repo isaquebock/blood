@@ -49,3 +49,10 @@ const RAIO: f64 = 20.0
 
 const ATIRAR: u32 = 1
 const SEGUIR: u32 = 2
+
+/// Próximo número de 0 a 1. A semente fica no estado, então a mesma semente repete a partida.
+priv fn sortear(mut st: [f64]) -> f64 {
+    let s: u64 = (st[SORTE].to_u64() * 1103515245 + 12345) & 0x7fffffff
+    st[SORTE] = s.to_f64()
+    (s >> 8).to_f64() / 8388608.0
+}
