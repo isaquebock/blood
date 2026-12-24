@@ -1,0 +1,9 @@
+/// As funções que o JavaScript chama. Uma fatia vira dois argumentos: ponteiro e tamanho.
+namespace leucocito
+
+/// Quantos números o buffer de estado precisa ter.
+@export("jogo_tamanho")
+pub fn raiz() -> u32 { TAMANHO.to_u32() }
+
+@export("jogo_novo")
+pub fn exportar_novo(mut st: [f64], semente: u32) { novo(mut st, semente) }
