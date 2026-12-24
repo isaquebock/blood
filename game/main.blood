@@ -351,6 +351,7 @@ pub fn desenhar(st: [f64], mut tela: [u32]) {
             disco(mut tela, st[p + 1], st[p + 2], 1.0 + st[p] * 6.0, c, limitar(st[p] * 2.0, 0.0, 1.0), 0.0)
         }
     }
+    if st[FASE] == JOGANDO { desenhar_jogador(st, mut tela, t) }
 }
 
 priv fn desenhar_corpo(st: [f64], mut tela: [u32], c: u64, t: f64) {
@@ -376,4 +377,20 @@ priv fn desenhar_corpo(st: [f64], mut tela: [u32], c: u64, t: f64) {
         disco(mut tela, x, y, r * 0.82, corpo, 1.0, 0.22)
         disco(mut tela, x + r * 0.15, y + r * 0.1, r * 0.28, Cor { r: 45.0, g: 35.0, b: 60.0 }, 0.45, 0.0)
     }
+}
+
+priv fn desenhar_jogador(st: [f64], mut tela: [u32], t: f64) {
+    let x: f64 = st[X]
+    let y: f64 = st[Y]
+    if st[TURBO] > 0.0 { disco(mut tela, x, y, RAIO + 9.0, Cor { r: 255.0, g: 210.0, b: 90.0 }, 0.3, 0.0) }
+    if st[ESCUDO] > 0.0 { disco(mut tela, x, y, RAIO + 6.0 + (t * 14.0).sin() * 2.0, Cor { r: 120.0, g: 220.0, b: 255.0 }, 0.35, 0.0) }
+    for i in 0..7 {
+        let a: f64 = i.to_f64() * 0.8976 + t * 0.6
+        disco(mut tela, x + a.cos() * 14.0, y + a.sin() * 14.0, 8.0, Cor { r: 226.0, g: 222.0, b: 242.0 }, 1.0, 0.1)
+    }
+    disco(mut tela, x, y, RAIO - 3.0, Cor { r: 236.0, g: 232.0, b: 250.0 }, 1.0, 0.1)
+    let nucleo: Cor = Cor { r: 118.0, g: 92.0, b: 185.0 }
+    disco(mut tela, x - 6.0, y + 1.0, 6.5, nucleo, 0.9, 0.15)
+    disco(mut tela, x + 5.0, y - 4.0, 6.0, nucleo, 0.9, 0.15)
+    disco(mut tela, x + 5.0, y + 6.0, 5.0, nucleo, 0.9, 0.15)
 }
