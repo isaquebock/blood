@@ -66,3 +66,11 @@ test "recusa data inválida sem gravar nada" {
         assert !std.sys.Fs.exists("g.json")?
     }
 }
+
+test "não sobrescreve um arquivo corrompido" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("g.json", "{quebrado")?
+        assert erro_de(["add", "5", "x"]) == "g.json não é um arquivo de gastos válido"
+        assert std.sys.Fs.read_text("g.json")? == "{quebrado"
+    }
+}
