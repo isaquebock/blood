@@ -3,3 +3,49 @@
 /// O JavaScript é dono de dois buffers e os empresta a cada chamada: `st`, o estado do jogo em
 /// números, e `tela`, os pixels RGBA. Nada aqui guarda estado global nem chama o navegador.
 namespace leucocito
+
+pub const LARGURA: u64 = 480
+pub const ALTURA: u64 = 640
+const L: f64 = 480.0
+const A: f64 = 640.0
+
+// Cabeçalho do estado. O JavaScript lê FASE, PONTOS, VIDAS, NIVEL, TURBO e COMBO.
+pub const FASE: u64 = 0
+pub const PONTOS: u64 = 1
+pub const VIDAS: u64 = 2
+pub const NIVEL: u64 = 3
+pub const TURBO: u64 = 4
+pub const COMBO: u64 = 5
+const TEMPO: u64 = 6
+const SORTE: u64 = 7
+pub const X: u64 = 8
+pub const Y: u64 = 9
+const RECARGA: u64 = 10
+const SURGE: u64 = 11
+pub const ESCUDO: u64 = 12
+pub const ABATES: u64 = 13
+
+// Corpos: tipo, x, y, velocidade, raio, vida.
+pub const CORPOS: u64 = 16
+pub const N_CORPOS: u64 = 32
+// Tiros: ativo, x, y, vx.
+pub const TIROS: u64 = 208
+pub const N_TIROS: u64 = 48
+// Partículas: vida, x, y, vx, vy, cor.
+const PARTICULAS: u64 = 400
+const N_PARTICULAS: u64 = 96
+pub const TAMANHO: u64 = 976
+
+pub const PRONTO: f64 = 0.0
+pub const JOGANDO: f64 = 1.0
+pub const FIM: f64 = 2.0
+
+pub const VIRUS: f64 = 1.0
+pub const VIRUS_GRANDE: f64 = 2.0
+pub const HEMACIA: f64 = 3.0
+pub const PLAQUETA: f64 = 4.0
+
+const RAIO: f64 = 20.0
+
+const ATIRAR: u32 = 1
+const SEGUIR: u32 = 2
