@@ -88,3 +88,17 @@ test "sem se defender, a partida acaba e para" {
     avancar(mut st, 1.0, 1)
     assert st[PONTOS] == pontos
 }
+
+test "a mesma semente repete a partida, e o jogador nunca sai da tela" (seed: u64, mut random: std.Tape) {
+    let semente: u32 = random.pick(1_000_000).to_u32()
+    let a: Vec<f64> = estado(semente)
+    let b: Vec<f64> = estado(semente)
+    for _ in 0..120 {
+        let dx: f64 = random.pick(3).to_f64() - 1.0
+        let dy: f64 = random.pick(3).to_f64() - 1.0
+        passo(mut a, dx, dy, 0.0, 0.0, 1, 0.05)
+        passo(mut b, dx, dy, 0.0, 0.0, 1, 0.05)
+        assert a[X] > 0.0 && a[X] < 480.0 && a[Y] > 0.0 && a[Y] < 640.0
+    }
+    for i in 0..TAMANHO { assert a[i] == b[i] }
+}
