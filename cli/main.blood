@@ -1,0 +1,2 @@
+/// `gastos`: controle de despesas no terminal, guardado em um arquivo JSON local.
+namespace gastos
