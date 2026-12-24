@@ -1,0 +1,71 @@
+// Liga o módulo em Blood ao navegador: entrada, relógio, canvas e ranking.
+// As regras e o desenho do jogo ficam em ../main.blood.
+const LARGURA = 480, ALTURA = 640;
+const FASE = 0, PONTOS = 1, VIDAS = 2, NIVEL = 3, COMBO = 5; // mesmas posições de main.blood
+const JOGANDO = 1;
+const ATIRAR = 1, SEGUIR = 2;
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('tela');
+const ctx = canvas.getContext('2d');
+const teclas = new Set();
+let dedo = null;
+let pausado = false;
+let blood, estado, st, tela;
+
+function reservar(bytes) {
+  const p = blood.blood_alloc(bytes, 16) >>> 0;
+  if (!p) throw new Error('sem memória para o jogo');
+  return p;
+}
+
+// A memória do WebAssembly pode crescer e invalidar as visões antigas.
+const verEstado = () => (estado?.buffer === blood.memory.buffer ? estado
+  : (estado = new Float64Array(blood.memory.buffer, st.p, st.n)));
+
+const eixo = (menos, mais) => mais.some((t) => teclas.has(t)) - menos.some((t) => teclas.has(t));
+
+function passo(dt) {
+  const dx = eixo(['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD']);
+  const dy = eixo(['ArrowUp', 'KeyW'], ['ArrowDown', 'KeyS']);
+  const botoes = (teclas.has('Space') || dedo ? ATIRAR : 0) | (dedo ? SEGUIR : 0);
+  blood.jogo_passo(st.p, st.n, dx, dy, dedo?.x ?? 0, dedo?.y ?? 0, botoes, dt);
+}
+
+function desenhar() {
+  blood.jogo_desenhar(st.p, st.n, tela.p, tela.n);
+  const pixels = new Uint8ClampedArray(blood.memory.buffer, tela.p, tela.n * 4);
+  ctx.putImageData(new ImageData(pixels, LARGURA, ALTURA), 0, 0);
+  const e = verEstado();
+  $('pontos').textContent = e[PONTOS];
+  $('combo').textContent = `${e[COMBO]}x`;
+  $('nivel').textContent = e[NIVEL];
+  $('vidas').textContent = e[VIDAS];
+}
+
+let antes = 0, jogava = false;
+function quadro(agora) {
+  const dt = Math.min((agora - antes) / 1000, 0.05);
+  antes = agora;
+  if (!pausado) {
+    passo(dt);
+    desenhar();
+  }
+  requestAnimationFrame(quadro);
+}
+
+try {
+  const { instance } = await WebAssembly.instantiateStreaming(fetch('leucocito.wasm'));
+  blood = instance.exports;
+  blood.__wasm_call_ctors?.();
+  const n = blood.jogo_tamanho();
+  st = { p: reservar(n * 8), n };
+  tela = { p: reservar(LARGURA * ALTURA * 4), n: LARGURA * ALTURA };
+  verEstado().fill(0);
+  $('jogar').textContent = 'Jogar';
+  $('jogar').disabled = false;
+  requestAnimationFrame((t) => { antes = t; quadro(t); });
+} catch (erro) {
+  $('texto').textContent = `O jogo não carregou: ${erro.message}`;
+  $('jogar').hidden = true;
+}
