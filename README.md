@@ -26,3 +26,15 @@ Compile tudo em `dist/`:
 ```sh
 ./build.sh
 ```
+
+## CLI
+
+```sh
+dist/gastos add 25,90 almoço -c comida
+dist/gastos add 100 ônibus -c transporte -d 2026-12-01
+dist/gastos list -m 2026-12
+dist/gastos resumo
+dist/gastos rm 1
+```
+
+Os dados ficam em `gastos.json`, na pasta atual. `GASTOS_ARQUIVO` escolhe outro arquivo.
