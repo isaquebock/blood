@@ -1,0 +1,8 @@
+/// `leucocito`: jogo de navegador. Só exporta funções; não pede nenhuma capacidade do sistema.
+Package {
+    name: "leucocito"
+    version: "0.1.0"
+    entry: "leucocito.raiz"
+    caps: []
+    ffi: Ffi { symbols: ["jogo_*"] }
+}

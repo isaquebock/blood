@@ -1,0 +1,5 @@
+/// `leucocito`: a simulação e o desenho do jogo, compilados para WebAssembly.
+///
+/// O JavaScript é dono de dois buffers e os empresta a cada chamada: `st`, o estado do jogo em
+/// números, e `tela`, os pixels RGBA. Nada aqui guarda estado global nem chama o navegador.
+namespace leucocito
