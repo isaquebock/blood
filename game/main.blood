@@ -276,3 +276,40 @@ priv fn mover_particulas(mut st: [f64], dt: f64) {
         }
     }
 }
+
+// ── Desenho ────────────────────────────────────────────────────────────────────────────────
+
+@derive(Copy)
+priv struct Cor { r: f64, g: f64, b: f64 }
+
+priv fn canal(v: f64) -> u32 { limitar(v, 0.0, 255.0).to_u32() }
+
+priv fn empacotar(c: Cor) -> u32 { 0xff000000 | canal(c.b) << 16 | canal(c.g) << 8 | canal(c.r) }
+
+priv fn misturar(fundo: u32, c: Cor, alfa: f64) -> u32 {
+    let r: f64 = (fundo & 255).to_f64()
+    let g: f64 = (fundo >> 8 & 255).to_f64()
+    let b: f64 = (fundo >> 16 & 255).to_f64()
+    empacotar(Cor { r: r + (c.r - r) * alfa, g: g + (c.g - g) * alfa, b: b + (c.b - b) * alfa })
+}
+
+/// Um disco com borda suave. `volume` clareia o alto à esquerda, como uma esfera.
+priv fn disco(mut tela: [u32], cx: f64, cy: f64, r: f64, c: Cor, alfa: f64, volume: f64) {
+    if cx + r < 0.0 || cy + r < 0.0 || cx - r >= L || cy - r >= A || r <= 0.0 { return }
+    let x0: u64 = limitar(cx - r - 1.0, 0.0, L).to_u64()
+    let x1: u64 = limitar(cx + r + 2.0, 0.0, L).to_u64()
+    let y0: u64 = limitar(cy - r - 1.0, 0.0, A).to_u64()
+    let y1: u64 = limitar(cy + r + 2.0, 0.0, A).to_u64()
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let dx: f64 = x.to_f64() - cx
+            let dy: f64 = y.to_f64() - cy
+            let cobre: f64 = limitar(r - (dx * dx + dy * dy).sqrt() + 0.5, 0.0, 1.0)
+            if cobre > 0.0 {
+                let luz: f64 = 1.0 - (dx + dy) / r * volume
+                let i: u64 = y * LARGURA + x
+                tela[i] = misturar(tela[i], Cor { r: c.r * luz, g: c.g * luz, b: c.b * luz }, cobre * alfa)
+            }
+        }
+    }
+}
