@@ -26,6 +26,13 @@ pub enum Comando {
         @cli.Command(short: "d", help: "Data AAAA-MM-DD (padrão: hoje)", default: "")
         data: str,
     },
+    /// Lista os gastos
+    List {
+        @cli.Command(short: "c", help: "Só esta categoria", default: "")
+        categoria: str,
+        @cli.Command(short: "m", help: "Só este mês, AAAA-MM", default: "")
+        mes: str,
+    },
 }
 
 /// Um erro para mostrar a quem está usando o programa.
@@ -75,6 +82,18 @@ pub fn formatar(centavos: u64) -> str {
     out
 }
 
+/// Completa `s` com espaços até `largura` caracteres (conta letras acentuadas como uma).
+priv fn coluna(s: str, largura: u64) -> str {
+    let n: u64 = 0
+    for _c in s.chars() { n += 1 }
+    let out: str = s.clone()
+    while n < largura {
+        out.push(" ")
+        n += 1
+    }
+    out
+}
+
 priv fn carregar(arquivo: str) -> Vec<Gasto> needs { std.sys.Fs } fails { std.sys.IoError, Erro } {
     if !std.sys.Fs.exists(arquivo)? { return [] }
     let texto: str = std.sys.Fs.read_text(arquivo) catch {
@@ -111,6 +130,19 @@ pub fn executar(comando: Comando, arquivo: str, hoje: str) -> str
             gastos.push(Gasto { id, data: dia, centavos, categoria: categoria.clone(), descricao: descricao.clone() })
             salvar(arquivo, gastos)?
             "#$id  ${formatar(centavos)}  $descricao ($categoria)\n"
+        },
+        .List { categoria, mes } => {
+            let out: str = ""
+            let total: u64 = 0
+            for g in gastos {
+                if (categoria.is_empty() || g.categoria == categoria) && g.data.starts_with(mes) {
+                    out.push("${coluna("#${g.id}", 5)} ${g.data}  ${coluna(formatar(g.centavos), 14)} ${coluna(g.categoria, 12)} ${g.descricao}\n")
+                    total += g.centavos
+                }
+            }
+            if out.is_empty() { return "Nenhum gasto encontrado.\n" }
+            out.push("Total: ${formatar(total)}\n")
+            out
         },
     }
 }
