@@ -57,3 +57,14 @@ pub fn formatar(centavos: u64) -> str {
     out.push("$resto")
     out
 }
+
+priv fn carregar(arquivo: str) -> Vec<Gasto> needs { std.sys.Fs } fails { std.sys.IoError, Erro } {
+    if !std.sys.Fs.exists(arquivo)? { return [] }
+    let texto: str = std.sys.Fs.read_text(arquivo) catch {
+        std.sys.IoError { kind, path } => fail std.sys.IoError { kind, path },
+        std.Malformed { .. } => fail Erro { mensagem: "$arquivo não é um texto UTF-8" },
+    }
+    std.json.decode<Vec<Gasto>>(texto) catch {
+        _ => fail Erro { mensagem: "$arquivo não é um arquivo de gastos válido" },
+    }
+}
