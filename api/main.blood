@@ -35,6 +35,9 @@ pub fn rotas() -> Vec<http.Endpoint> {
         http.get_route("/api/pontos"),
         http.post_route("/api/pontos").with_status(201),
         http.delete_route("/api/pontos/{id}"),
+        http.get_route("/"),
+        http.get_route("/jogo.js"),
+        http.get_route("/leucocito.wasm"),
     ]
 }
 
@@ -90,6 +93,16 @@ priv fn apagar(req: http.Request) -> http.Response needs { sql.Db } fails { sql.
     http.Response.no_content()
 }
 
+/// Só três arquivos fixos são servidos, então a URL nunca vira um caminho do disco.
+priv fn arquivo(pasta: str, nome: str, tipo: str) -> http.Response needs { std.sys.Fs } {
+    let bytes: Vec<u8> = std.sys.Fs.read("$pasta/$nome") catch {
+        std.sys.IoError { .. } => return http.Response.error_json(404, "jogo_ausente", "rode ./build.sh para gerar o jogo"),
+    }
+    http.Response.bytes(200, move bytes)
+        .with_content_type(tipo)
+        .with_header("Cache-Control", "no-cache")
+}
+
 priv fn despachar(pasta: str, req: http.Request) -> http.Response needs { sql.Db, std.sys.Fs } fails { sql.Error } {
     match req.route_id() {
         0u32 => http.Response.json(200, Saude { ok: true }),
@@ -101,6 +114,9 @@ priv fn despachar(pasta: str, req: http.Request) -> http.Response needs { sql.Db
         },
         2u32 => registrar(req.body_bytes())?,
         3u32 => apagar(req)?,
+        4u32 => arquivo(pasta, "index.html", "text/html; charset=utf-8"),
+        5u32 => arquivo(pasta, "jogo.js", "text/javascript; charset=utf-8"),
+        6u32 => arquivo(pasta, "leucocito.wasm", "application/wasm"),
         _ => http.Response.error_json(404, "nao_encontrado", "rota não encontrada"),
     }
 }
