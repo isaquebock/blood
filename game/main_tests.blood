@@ -62,3 +62,11 @@ test "encostar num vírus ou deixar passar custa uma vida" {
     avancar(mut st, 0.1, 0)
     assert st[VIDAS] == 1.0
 }
+
+test "o escudo protege do toque" {
+    let st: Vec<f64> = arena()
+    st[ESCUDO] = 1.0
+    colocar(mut st, VIRUS, CENTRO_X, INICIO_Y, 0.0)
+    avancar(mut st, 0.1, 0)
+    assert st[VIDAS] == 3.0
+}
