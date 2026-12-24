@@ -33,6 +33,11 @@ pub enum Comando {
         @cli.Command(short: "m", help: "Só este mês, AAAA-MM", default: "")
         mes: str,
     },
+    /// Mostra o total por categoria
+    Resumo {
+        @cli.Command(short: "m", help: "Só este mês, AAAA-MM", default: "")
+        mes: str,
+    },
 }
 
 /// Um erro para mostrar a quem está usando o programa.
@@ -141,6 +146,29 @@ pub fn executar(comando: Comando, arquivo: str, hoje: str) -> str
                 }
             }
             if out.is_empty() { return "Nenhum gasto encontrado.\n" }
+            out.push("Total: ${formatar(total)}\n")
+            out
+        },
+        .Resumo { mes } => {
+            let totais: Map<str, u64> = Map.new()
+            let total: u64 = 0
+            for g in gastos {
+                if g.data.starts_with(mes) {
+                    let antes: u64 = totais.lookup(g.categoria) ?? 0
+                    totais.insert(g.categoria.clone(), antes + g.centavos)
+                    total += g.centavos
+                }
+            }
+            if total == 0 { return "Nenhum gasto encontrado.\n" }
+            let linhas: Vec<(str, u64)> = []
+            for k in totais.keys_view() { linhas.push((k.clone(), totais.lookup(k) ?? 0)) }
+            linhas.sort_by({ a, b => b.1.cmp(a.1) })
+            let out: str = ""
+            for l in linhas {
+                let barra: str = ""
+                for _ in 0..(l.1 * 20 + total - 1) / total { barra.push("█") }
+                out.push("${coluna(l.0, 12)} ${coluna(formatar(l.1), 14)} ${coluna("${l.1 * 100 / total}%", 5)} $barra\n")
+            }
             out.push("Total: ${formatar(total)}\n")
             out
         },
