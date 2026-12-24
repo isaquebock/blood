@@ -79,3 +79,12 @@ test "a plaqueta liga o tiro triplo" {
     passo(mut st, 0.0, 0.0, 0.0, 0.0, 1, 0.016)
     assert st[TIROS] == 1.0 && st[TIROS + 4] == 1.0 && st[TIROS + 8] == 1.0
 }
+
+test "sem se defender, a partida acaba e para" {
+    let st: Vec<f64> = estado(3)
+    avancar(mut st, 60.0, 0)
+    assert st[FASE] == FIM && st[VIDAS] == 0.0
+    let pontos: f64 = st[PONTOS]
+    avancar(mut st, 1.0, 1)
+    assert st[PONTOS] == pontos
+}
