@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leucócito</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main class="jogo">
+  <div class="hud">
+    <span>Pontos <b id="pontos">0</b></span>
+    <span>Combo <b id="combo">1x</b></span>
+    <span>Nível <b id="nivel">1</b></span>
+    <span>Vidas <b id="vidas">3</b></span>
+  </div>
+  <canvas id="tela" width="480" height="640" aria-label="Área do jogo"></canvas>
+  <div class="painel" id="painel">
+    <h1 id="titulo">Leucócito</h1>
+    <p id="texto">Destrua os vírus antes que passem. Não acerte as hemácias vermelhas. A plaqueta dourada dá tiro triplo.</p>
+    <p id="controles">Setas ou WASD movem, espaço atira, P pausa. No celular, arraste o dedo.</p>
+    <button id="jogar" disabled>Carregando…</button>
+  </div>
+</main>
+<script type="module" src="jogo.js"></script>
+</body>
+</html>
