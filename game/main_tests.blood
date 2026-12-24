@@ -34,3 +34,12 @@ test "acertar um vírus dá pontos" {
     avancar(mut st, 1.0, 1)
     assert st[PONTOS] == 10.0 && st[ABATES] == 1.0 && st[CORPOS] == 0.0
 }
+
+test "o vírus grande aguenta cinco tiros" {
+    let st: Vec<f64> = arena()
+    colocar(mut st, VIRUS_GRANDE, CENTRO_X, INICIO_Y - 200.0, 0.0)
+    avancar(mut st, 0.6, 1)
+    assert st[CORPOS] == VIRUS_GRANDE
+    avancar(mut st, 1.0, 1)
+    assert st[PONTOS] == 50.0
+}
