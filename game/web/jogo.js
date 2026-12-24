@@ -50,6 +50,9 @@ function quadro(agora) {
   if (!pausado) {
     passo(dt);
     desenhar();
+    const joga = verEstado()[FASE] === JOGANDO;
+    if (jogava && !joga) terminar();
+    jogava = joga;
   }
   requestAnimationFrame(quadro);
 }
@@ -76,6 +79,11 @@ function pausar() {
   teclas.clear();
   dedo = null;
   mostrar('Pausado', 'A partida está esperando.', 'Continuar', false);
+}
+
+function terminar() {
+  const pontos = verEstado()[PONTOS];
+  mostrar('Fim de jogo', `Você fez ${pontos} pontos no nível ${verEstado()[NIVEL]}.`, 'Jogar de novo', pontos > 0);
 }
 
 $('jogar').addEventListener('click', comecar);
