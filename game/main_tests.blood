@@ -102,3 +102,15 @@ test "a mesma semente repete a partida, e o jogador nunca sai da tela" (seed: u6
     }
     for i in 0..TAMANHO { assert a[i] == b[i] }
 }
+
+test "desenha todos os pixels opacos" {
+    let st: Vec<f64> = arena()
+    colocar(mut st, VIRUS, 5.0, -10.0, 0.0)
+    colocar(mut st, HEMACIA, 470.0, 639.0, 0.0)
+    let tela: Vec<u32> = []
+    for _ in 0..LARGURA * ALTURA { tela.push(0) }
+    desenhar(st, mut tela)
+    let opacos: u64 = 0
+    for p in tela { if p >> 24 == 255 { opacos += 1 } }
+    assert opacos == LARGURA * ALTURA
+}
