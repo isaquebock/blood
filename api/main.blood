@@ -3,6 +3,72 @@ namespace placar
 
 const ESQUEMA: str = "CREATE TABLE IF NOT EXISTS pontos(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, pontos INTEGER NOT NULL, nivel INTEGER NOT NULL)"
 
+pub fn rotas() -> Vec<http.Endpoint> {
+    [
+        http.get_route("/api/saude"),
+    ]
+}
+
 pub fn preparar_banco() needs { sql.Db } fails { sql.Error } {
     sql.exec_script(ESQUEMA)?
+}
+
+priv fn despachar(pasta: str, req: http.Request) -> http.Response needs { sql.Db, std.sys.Fs } fails { sql.Error } {
+    match req.route_id() {
+        0u32 => http.Response.json(200, Saude { ok: true }),
+        _ => http.Response.error_json(404, "nao_encontrado", "rota não encontrada"),
+    }
+}
+
+@derive(std.Json)
+priv struct Saude { ok: bool }
+
+pub layer Servico(move pasta: str): http.App needs { sql.Db, std.sys.Fs, std.sys.Stdio } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        let rs: Vec<http.Endpoint> = rotas()
+        for i in 0..rs.len() { b.add_endpoint(rs[i], i.to_u32())? }
+    }
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(res) { return res }
+        try { despachar(pasta, req)? } catch {
+            err => {
+                std.sys.Stdio.eprintln("erro no banco: ${std.text.show(err)}")
+                http.Response.error_json(500, "erro_no_banco", "falha ao acessar o banco")
+            }
+        }
+    }
+}
+
+/// Escuta só em 127.0.0.1. `PORTA`, `PLACAR_DB` e `JOGO_DIR` mudam os padrões.
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let porta_texto: str = std.sys.Env.var("PORTA") ?? "3000"
+        let porta: u64 = std.num.parse_u64(porta_texto) ?? 0
+        if porta == 0 || porta > 65535 {
+            std.sys.Stdio.eprintln("erro: PORTA inválida: $porta_texto")
+            return 2
+        }
+        let banco: str = std.sys.Env.var("PLACAR_DB") ?? "placar.db"
+        let pasta: str = std.sys.Env.var("JOGO_DIR") ?? "dist/jogo"
+        try {
+            provide { sql.sqlite.Open(banco, .{}) } {
+                preparar_banco()?
+                provide { Servico(move pasta) } {
+                    std.sys.Stdio.eprintln("placar em http://127.0.0.1:$porta")
+                    http.serve(porta.to_u16())?
+                    0u8
+                }
+            }
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("erro: não foi possível abrir a porta $porta (já está em uso?)")
+                1u8
+            }
+            _ => {
+                std.sys.Stdio.eprintln("erro: não foi possível abrir o banco $banco")
+                1u8
+            }
+        }
+    }
 }
