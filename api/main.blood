@@ -1,0 +1,2 @@
+/// `placar`: API de ranking em SQLite. Também serve os arquivos do jogo.
+namespace placar
