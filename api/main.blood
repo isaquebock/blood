@@ -2,6 +2,8 @@
 namespace placar
 
 const ESQUEMA: str = "CREATE TABLE IF NOT EXISTS pontos(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, pontos INTEGER NOT NULL, nivel INTEGER NOT NULL)"
+const MAX_NOME: u64 = 16
+const MAX_PONTOS: i64 = 10_000_000
 
 /// Uma linha do ranking.
 @derive(std.Json, sql.Row, Eq, Show)
@@ -12,10 +14,26 @@ pub struct Ponto {
     nivel: i64,
 }
 
+/// O corpo de `POST /api/pontos`.
+@derive(std.Json)
+pub struct NovoPonto {
+    nome: str,
+    pontos: i64,
+    nivel: i64 = 1,
+}
+
+/// A resposta de `POST /api/pontos`: o registro e a posição dele no ranking.
+@derive(std.Json, Eq, Show, Copy)
+pub struct Registrado {
+    id: i64,
+    posicao: i64,
+}
+
 pub fn rotas() -> Vec<http.Endpoint> {
     [
         http.get_route("/api/saude"),
         http.get_route("/api/pontos"),
+        http.post_route("/api/pontos").with_status(201),
     ]
 }
 
@@ -25,6 +43,28 @@ pub fn preparar_banco() needs { sql.Db } fails { sql.Error } {
 
 priv fn listar(limite: i64) -> Vec<Ponto> needs { sql.Db } fails { sql.Error } {
     sql"SELECT id, nome, pontos, nivel FROM pontos ORDER BY pontos DESC, id LIMIT $limite".query_as<Ponto>()?
+}
+
+priv fn caracteres(s: str) -> u64 {
+    let n: u64 = 0
+    for _c in s.chars() { n += 1 }
+    n
+}
+
+priv fn registrar(corpo: [u8]) -> http.Response needs { sql.Db } fails { sql.Error } {
+    let novo: NovoPonto = std.json.decode_bytes<NovoPonto>(corpo) catch {
+        ruim => return http.Response.error_json(400, "json_invalido", ruim.format_in(corpo)),
+    }
+    let nome: str = novo.nome.trim()
+    if nome.is_empty() || caracteres(nome) > MAX_NOME {
+        return http.Response.error_json(400, "nome_invalido", "o nome precisa ter de 1 a $MAX_NOME caracteres")
+    }
+    if novo.pontos < 0 || novo.pontos > MAX_PONTOS || novo.nivel < 1 || novo.nivel > 1000 {
+        return http.Response.error_json(400, "pontos_invalidos", "pontos ou nível fora do limite")
+    }
+    let id: i64 = sql"INSERT INTO pontos(nome, pontos, nivel) VALUES($nome, ${novo.pontos}, ${novo.nivel}) RETURNING id".scalar<i64>()?
+    let na_frente: i64 = sql"SELECT count(*) FROM pontos WHERE pontos > ${novo.pontos} OR (pontos = ${novo.pontos} AND id < $id)".scalar<i64>()?
+    http.Response.json(201, Registrado { id, posicao: na_frente + 1 })
 }
 
 /// Lê `?limite=N`, de 1 a 100 (padrão 10).
@@ -47,6 +87,7 @@ priv fn despachar(pasta: str, req: http.Request) -> http.Response needs { sql.Db
             }
             http.Response.json(200, listar(limite)?)
         },
+        2u32 => registrar(req.body_bytes())?,
         _ => http.Response.error_json(404, "nao_encontrado", "rota não encontrada"),
     }
 }
