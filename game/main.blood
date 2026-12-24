@@ -77,6 +77,7 @@ pub fn novo(mut st: [f64], semente: u32) {
 pub fn passo(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: u32, dt_bruto: f64) {
     let dt: f64 = limitar(dt_bruto, 0.0, 0.05)
     st[TEMPO] += dt
+    mover_particulas(mut st, dt)
     if st[FASE] != JOGANDO { return }
 
     for c in [RECARGA, ESCUDO, TURBO, SURGE] { st[c] = limitar(st[c] - dt, 0.0, 60.0) }
@@ -160,6 +161,35 @@ priv fn mover_tiros(mut st: [f64], dt: f64) {
             st[t + 1] += st[t + 3] * dt
             st[t + 2] -= 560.0 * dt
             if st[t + 2] < -10.0 { st[t] = 0.0 }
+        }
+    }
+}
+
+priv fn estourar(mut st: [f64], x: f64, y: f64, cor: f64) {
+    let faltam: u64 = 12
+    for i in 0..N_PARTICULAS {
+        if faltam == 0 { return }
+        let p: u64 = PARTICULAS + i * 6
+        if st[p] > 0.0 { continue }
+        let angulo: f64 = sortear(mut st) * 6.283
+        let forca: f64 = 40.0 + sortear(mut st) * 150.0
+        st[p] = 0.6
+        st[p + 1] = x
+        st[p + 2] = y
+        st[p + 3] = angulo.cos() * forca
+        st[p + 4] = angulo.sin() * forca
+        st[p + 5] = cor
+        faltam -= 1
+    }
+}
+
+priv fn mover_particulas(mut st: [f64], dt: f64) {
+    for i in 0..N_PARTICULAS {
+        let p: u64 = PARTICULAS + i * 6
+        if st[p] > 0.0 {
+            st[p] -= dt
+            st[p + 1] += st[p + 3] * dt
+            st[p + 2] += st[p + 4] * dt
         }
     }
 }
