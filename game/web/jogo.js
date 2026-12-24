@@ -62,6 +62,12 @@ function comecar() {
 }
 
 $('jogar').addEventListener('click', comecar);
+addEventListener('keydown', (ev) => {
+  if (!$('painel').hidden) return; // digitando o nome ou usando os botões
+  if (ev.code === 'Space' || ev.code.startsWith('Arrow')) ev.preventDefault();
+  teclas.add(ev.code);
+});
+addEventListener('keyup', (ev) => teclas.delete(ev.code));
 
 try {
   const { instance } = await WebAssembly.instantiateStreaming(fetch('leucocito.wasm'));
