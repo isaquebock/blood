@@ -64,3 +64,15 @@ test "recusa entradas inválidas" {
         }
     }
 }
+
+test "um nome com SQL é só texto" {
+    provide { std.sys.Clock.Fixed, std.sys.MemFs, std.sys.Stdio.Capture, sql.sqlite.Memory } {
+        let rs: http.Router = http.Router.compile(rotas().view_of())?
+        preparar_banco()?
+        provide { Servico(move "jogo") } {
+            let _ = chamar(rs, "POST", "/api/pontos", r#"{"nome":"'); DROP --","pontos":1}"#)
+            let lista: Vec<Ponto> = std.json.decode<Vec<Ponto>>(corpo_de(chamar(rs, "GET", "/api/pontos", ""))?)?
+            assert lista.len() == 1 && lista[0].nome == "'); DROP --"
+        }
+    }
+}
