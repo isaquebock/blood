@@ -1,0 +1,11 @@
+namespace gastos
+
+priv fn recusa(texto: str) -> bool { (try { ler_valor(texto)? }).is_err() }
+
+test "lê valores em reais" {
+    assert ler_valor("25,90")? == 2590
+    assert ler_valor("25.9")? == 2590
+    assert ler_valor("7")? == 700
+    assert ler_valor("0,05")? == 5
+    assert recusa("") && recusa("abc") && recusa("1,234") && recusa("-5") && recusa("0") && recusa("1,2,3")
+}
