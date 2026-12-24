@@ -42,3 +42,18 @@ priv fn so_digitos(s: str) -> bool {
     }
     true
 }
+
+/// Escreve centavos como `R$ 1.234,56`.
+pub fn formatar(centavos: u64) -> str {
+    let reais: str = "${centavos / 100}"
+    let out: str = "R$$ "
+    let n: u64 = reais.len()
+    for i in 0..n {
+        if i > 0 && (n - i) % 3 == 0 { out.push(".") }
+        out.push(reais[i..i + 1])
+    }
+    let resto: u64 = centavos % 100
+    out.push(if resto < 10 { ",0" } else { "," })
+    out.push("$resto")
+    out
+}
