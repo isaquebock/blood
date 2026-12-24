@@ -47,3 +47,20 @@ test "registra, ordena e apaga pontos" {
         }
     }
 }
+
+test "recusa entradas inválidas" {
+    provide { std.sys.Clock.Fixed, std.sys.MemFs, std.sys.Stdio.Capture, sql.sqlite.Memory } {
+        let rs: http.Router = http.Router.compile(rotas().view_of())?
+        preparar_banco()?
+        provide { Servico(move "jogo") } {
+            for corpo in ["{quebrado", r#"{"nome":"  ","pontos":1}"#, r#"{"nome":"nome comprido demais","pontos":1}"#, r#"{"nome":"a","pontos":-1}"#, r#"{"nome":"a","pontos":1,"nivel":0}"#] {
+                assert chamar(rs, "POST", "/api/pontos", corpo).starts_with("HTTP/1.1 400")
+            }
+            assert chamar(rs, "GET", "/api/pontos?limite=0", "").starts_with("HTTP/1.1 400")
+            assert chamar(rs, "GET", "/api/pontos?limite=abc", "").starts_with("HTTP/1.1 400")
+            assert chamar(rs, "DELETE", "/api/pontos/abc", "").starts_with("HTTP/1.1 400")
+            assert chamar(rs, "GET", "/nada", "").starts_with("HTTP/1.1 404")
+            assert corpo_de(chamar(rs, "GET", "/api/pontos", ""))? == "[]"
+        }
+    }
+}
