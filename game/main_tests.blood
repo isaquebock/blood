@@ -52,3 +52,13 @@ test "acertar uma hemácia tira pontos e zera o combo" {
     avancar(mut st, 1.0, 1)
     assert st[PONTOS] == 70.0 && st[COMBO] == 1.0 && st[VIDAS] == 3.0
 }
+
+test "encostar num vírus ou deixar passar custa uma vida" {
+    let st: Vec<f64> = arena()
+    colocar(mut st, VIRUS, CENTRO_X, INICIO_Y, 0.0)
+    avancar(mut st, 0.05, 0)
+    assert st[VIDAS] == 2.0 && st[ESCUDO] > 0.0
+    colocar(mut st, VIRUS, 60.0, 668.0, 200.0)
+    avancar(mut st, 0.1, 0)
+    assert st[VIDAS] == 1.0
+}
