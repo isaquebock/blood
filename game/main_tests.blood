@@ -70,3 +70,12 @@ test "o escudo protege do toque" {
     avancar(mut st, 0.1, 0)
     assert st[VIDAS] == 3.0
 }
+
+test "a plaqueta liga o tiro triplo" {
+    let st: Vec<f64> = arena()
+    colocar(mut st, PLAQUETA, CENTRO_X, INICIO_Y, 0.0)
+    avancar(mut st, 0.03, 0)
+    assert st[TURBO] > 6.0
+    passo(mut st, 0.0, 0.0, 0.0, 0.0, 1, 0.016)
+    assert st[TIROS] == 1.0 && st[TIROS + 4] == 1.0 && st[TIROS + 8] == 1.0
+}
