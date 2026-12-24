@@ -54,6 +54,15 @@ function quadro(agora) {
   requestAnimationFrame(quadro);
 }
 
+function mostrar(titulo, texto, botao, salvar) {
+  $('titulo').textContent = titulo;
+  $('texto').textContent = texto;
+  $('controles').hidden = salvar;
+  $('jogar').textContent = botao;
+  $('salvar').hidden = !salvar;
+  $('painel').hidden = false;
+}
+
 function comecar() {
   if (!pausado) blood.jogo_novo(st.p, st.n, crypto.getRandomValues(new Uint32Array(1))[0]);
   pausado = false;
@@ -61,13 +70,24 @@ function comecar() {
   $('jogar').blur();
 }
 
+function pausar() {
+  if (pausado || !blood || verEstado()[FASE] !== JOGANDO) return;
+  pausado = true;
+  teclas.clear();
+  dedo = null;
+  mostrar('Pausado', 'A partida está esperando.', 'Continuar', false);
+}
+
 $('jogar').addEventListener('click', comecar);
 addEventListener('keydown', (ev) => {
   if (!$('painel').hidden) return; // digitando o nome ou usando os botões
+  if (ev.code === 'KeyP' || ev.code === 'Escape') return pausar();
   if (ev.code === 'Space' || ev.code.startsWith('Arrow')) ev.preventDefault();
   teclas.add(ev.code);
 });
 addEventListener('keyup', (ev) => teclas.delete(ev.code));
+addEventListener('blur', pausar);
+document.addEventListener('visibilitychange', () => document.hidden && pausar());
 
 const ponto = (ev) => {
   const r = canvas.getBoundingClientRect();
