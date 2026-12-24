@@ -50,6 +50,8 @@ const RAIO: f64 = 20.0
 const ATIRAR: u32 = 1
 const SEGUIR: u32 = 2
 
+priv fn limitar(v: f64, lo: f64, hi: f64) -> f64 { if v < lo { lo } else if v > hi { hi } else { v } }
+
 /// Próximo número de 0 a 1. A semente fica no estado, então a mesma semente repete a partida.
 priv fn sortear(mut st: [f64]) -> f64 {
     let s: u64 = (st[SORTE].to_u64() * 1103515245 + 12345) & 0x7fffffff
@@ -69,4 +71,31 @@ pub fn novo(mut st: [f64], semente: u32) {
     st[Y] = A - 80.0
     st[SURGE] = 0.6
     st[ESCUDO] = 1.5
+}
+
+/// Avança `dt` segundos. `botoes`: 1 atira, 2 segue o ponto (`alvo_x`, `alvo_y`).
+pub fn passo(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: u32, dt_bruto: f64) {
+    let dt: f64 = limitar(dt_bruto, 0.0, 0.05)
+    st[TEMPO] += dt
+    if st[FASE] != JOGANDO { return }
+
+    for c in [RECARGA, ESCUDO, TURBO, SURGE] { st[c] = limitar(st[c] - dt, 0.0, 60.0) }
+    mover_jogador(mut st, dx, dy, alvo_x, alvo_y, botoes, dt)
+}
+
+priv fn mover_jogador(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: u32, dt: f64) {
+    let vx: f64 = dx
+    let vy: f64 = dy
+    let passo_max: f64 = 340.0 * dt
+    if botoes & SEGUIR != 0 {
+        vx = (alvo_x - st[X]) / passo_max.max(0.001)
+        vy = (alvo_y - st[Y]) / passo_max.max(0.001)
+    }
+    let n: f64 = (vx * vx + vy * vy).sqrt()
+    if n > 1.0 {
+        vx /= n
+        vy /= n
+    }
+    st[X] = limitar(st[X] + vx * passo_max, 24.0 + RAIO, L - 24.0 - RAIO)
+    st[Y] = limitar(st[Y] + vy * passo_max, A * 0.4, A - RAIO - 8.0)
 }
