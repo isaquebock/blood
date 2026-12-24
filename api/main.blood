@@ -1,2 +1,8 @@
 /// `placar`: API de ranking em SQLite. Também serve os arquivos do jogo.
 namespace placar
+
+const ESQUEMA: str = "CREATE TABLE IF NOT EXISTS pontos(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, pontos INTEGER NOT NULL, nivel INTEGER NOT NULL)"
+
+pub fn preparar_banco() needs { sql.Db } fails { sql.Error } {
+    sql.exec_script(ESQUEMA)?
+}
