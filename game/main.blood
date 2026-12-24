@@ -56,3 +56,17 @@ priv fn sortear(mut st: [f64]) -> f64 {
     st[SORTE] = s.to_f64()
     (s >> 8).to_f64() / 8388608.0
 }
+
+/// Começa uma partida.
+pub fn novo(mut st: [f64], semente: u32) {
+    for i in 0..TAMANHO { st[i] = 0.0 }
+    st[SORTE] = semente.to_f64()
+    st[FASE] = JOGANDO
+    st[VIDAS] = 3.0
+    st[NIVEL] = 1.0
+    st[COMBO] = 1.0
+    st[X] = L / 2.0
+    st[Y] = A - 80.0
+    st[SURGE] = 0.6
+    st[ESCUDO] = 1.5
+}
