@@ -1,0 +1,49 @@
+namespace placar
+
+priv fn chamar(rs: http.Router, metodo: str, alvo: str, corpo: str) -> str needs { http.App } {
+    let raw: str = "$metodo $alvo HTTP/1.1\r\nHost: localhost\r\n"
+    if corpo.len() > 0 { raw.push("Content-Type: application/json\r\nContent-Length: ${corpo.len()}\r\n") }
+    raw.push("\r\n")
+    raw.push(corpo)
+    let rx: std.bytes.Bytes = std.bytes.Bytes.with_capacity(raw.len())
+    rx.push_str(raw)
+    let scan: u64 = 0
+    let tx: std.bytes.Bytes = std.bytes.Bytes.with_capacity(512)
+    let data: [u8; 0] = b""
+    match http.next_request(rx.view_of(), mut scan, 65_536) {
+        .Whole { req } => {
+            let r: http.Request = http.Request.from_wire(req, move rx)
+            let _ = http.response_service(rs, mut r, data, mut tx)
+        }
+        .More | .Refused { .. } => (),
+    }
+    std.bytes.to_str(tx.view_of()) ?? ""
+}
+
+priv fn corpo_de(resposta: str) -> str fails { std.NotFound } {
+    std.text.split_once(resposta, "\r\n\r\n")?.after.clone()
+}
+
+test "registra, ordena e apaga pontos" {
+    provide { std.sys.Clock.Fixed, std.sys.MemFs, std.sys.Stdio.Capture, sql.sqlite.Memory } {
+        let rs: http.Router = http.Router.compile(rotas().view_of())?
+        preparar_banco()?
+        provide { Servico(move "jogo") } {
+            assert corpo_de(chamar(rs, "GET", "/api/pontos", ""))? == "[]"
+            let a: str = chamar(rs, "POST", "/api/pontos", r#"{"nome":"Ana","pontos":100,"nivel":2}"#)
+            assert a.starts_with("HTTP/1.1 201")
+            assert std.json.decode<Registrado>(corpo_de(a)?)? == Registrado { id: 1, posicao: 1 }
+            let b: str = chamar(rs, "POST", "/api/pontos", r#"{"nome":"Zé","pontos":300}"#)
+            assert std.json.decode<Registrado>(corpo_de(b)?)? == Registrado { id: 2, posicao: 1 }
+            let c: str = chamar(rs, "POST", "/api/pontos", r#"{"nome":"Bia","pontos":100}"#)
+            assert std.json.decode<Registrado>(corpo_de(c)?)? == Registrado { id: 3, posicao: 3 }
+
+            let lista: Vec<Ponto> = std.json.decode<Vec<Ponto>>(corpo_de(chamar(rs, "GET", "/api/pontos?limite=2", ""))?)?
+            assert lista.len() == 2
+            assert lista[0].nome == "Zé" && lista[1].nome == "Ana"
+
+            assert chamar(rs, "DELETE", "/api/pontos/2", "").starts_with("HTTP/1.1 204")
+            assert chamar(rs, "DELETE", "/api/pontos/2", "").starts_with("HTTP/1.1 404")
+        }
+    }
+}
