@@ -108,6 +108,27 @@ async function carregarRanking() {
   }
 }
 
+$('salvar').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const botao = ev.target.querySelector('button');
+  botao.disabled = true;
+  try {
+    const e = verEstado();
+    const { posicao } = await pedir('api/pontos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome: $('nome').value, pontos: e[PONTOS], nivel: e[NIVEL] }),
+    });
+    $('salvar').hidden = true;
+    $('texto').textContent = `Pontos salvos. Você está em ${posicao}º lugar.`;
+    await carregarRanking();
+  } catch (erro) {
+    $('texto').textContent = `Não deu para salvar: ${erro.message}`;
+  } finally {
+    botao.disabled = false;
+  }
+});
+
 $('jogar').addEventListener('click', comecar);
 addEventListener('keydown', (ev) => {
   if (!$('painel').hidden) return; // digitando o nome ou usando os botões
