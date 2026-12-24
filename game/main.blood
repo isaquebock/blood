@@ -85,6 +85,10 @@ pub fn passo(mut st: [f64], dx: f64, dy: f64, alvo_x: f64, alvo_y: f64, botoes: 
     if botoes & ATIRAR != 0 && st[RECARGA] <= 0.0 {
         st[RECARGA] = 0.16
         atirar(mut st, 0.0)
+        if st[TURBO] > 0.0 {
+            atirar(mut st, -130.0)
+            atirar(mut st, 130.0)
+        }
     }
     if st[SURGE] <= 0.0 {
         surgir(mut st)
@@ -194,6 +198,13 @@ priv fn mover_corpos(mut st: [f64], dt: f64) {
                 st[c] = 0.0
                 estourar(mut st, x, y, 1.0)
                 perder_vida(mut st)
+                continue
+            }
+            if tipo == PLAQUETA {
+                st[c] = 0.0
+                st[TURBO] = 7.0
+                st[PONTOS] += 25.0
+                estourar(mut st, x, y, 3.0)
                 continue
             }
         }
