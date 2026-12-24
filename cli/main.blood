@@ -1,2 +1,12 @@
 /// `gastos`: controle de despesas no terminal, guardado em um arquivo JSON local.
 namespace gastos
+
+/// Uma despesa. O valor fica em centavos para não perder precisão.
+@derive(std.Json, Eq, Show)
+pub struct Gasto {
+    id: u64,
+    data: str,
+    centavos: u64,
+    categoria: str,
+    descricao: str,
+}
