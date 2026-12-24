@@ -38,6 +38,11 @@ pub enum Comando {
         @cli.Command(short: "m", help: "Só este mês, AAAA-MM", default: "")
         mes: str,
     },
+    /// Remove um gasto pelo id
+    Rm {
+        @cli.Command(positional: true, help: "Id mostrado em `gastos list`")
+        id: u64,
+    },
 }
 
 /// Um erro para mostrar a quem está usando o programa.
@@ -171,6 +176,13 @@ pub fn executar(comando: Comando, arquivo: str, hoje: str) -> str
             }
             out.push("Total: ${formatar(total)}\n")
             out
+        },
+        .Rm { id } => {
+            let restantes: Vec<Gasto> = []
+            for g in gastos { if g.id != id { restantes.push(g.clone()) } }
+            if restantes.len() == gastos.len() { fail Erro { mensagem: "não existe gasto com id $id" } }
+            salvar(arquivo, restantes)?
+            "Gasto #$id removido.\n"
         },
     }
 }
