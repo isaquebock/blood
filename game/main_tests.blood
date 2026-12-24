@@ -1,0 +1,36 @@
+namespace leucocito
+
+// Onde o jogador começa.
+priv const CENTRO_X: f64 = 240.0
+priv const INICIO_Y: f64 = 560.0
+
+/// Um estado novo e já iniciado.
+priv fn estado(semente: u32) -> Vec<f64> {
+    let st: Vec<f64> = []
+    for _ in 0..TAMANHO { st.push(0.0) }
+    novo(mut st, semente)
+    st
+}
+
+priv fn avancar(mut st: Vec<f64>, segundos: f64, botoes: u32) {
+    let t: f64 = 0.0
+    while t < segundos {
+        passo(mut st, 0.0, 0.0, 0.0, 0.0, botoes, 0.016)
+        t += 0.016
+    }
+}
+
+/// Partida sem escudo e sem novos corpos, para montar cada situação à mão.
+priv fn arena() -> Vec<f64> {
+    let st: Vec<f64> = estado(7)
+    st[ESCUDO] = 0.0
+    st[11] = 50.0
+    st
+}
+
+test "acertar um vírus dá pontos" {
+    let st: Vec<f64> = arena()
+    colocar(mut st, VIRUS, CENTRO_X, INICIO_Y - 200.0, 0.0)
+    avancar(mut st, 1.0, 1)
+    assert st[PONTOS] == 10.0 && st[ABATES] == 1.0 && st[CORPOS] == 0.0
+}
