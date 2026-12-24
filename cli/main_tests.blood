@@ -15,3 +15,9 @@ test "formata em reais" {
     assert formatar(123456) == "R$$ 1.234,56"
     assert formatar(100000000) == "R$$ 1.000.000,00"
 }
+
+test "formatar e ler são inversos" (seed: u64, mut random: std.Tape) {
+    let centavos: u64 = random.pick(100_000_000) + 1
+    let texto: str = formatar(centavos).replace("R$$ ", "").replace(".", "")
+    assert ler_valor(texto)? == centavos
+}
