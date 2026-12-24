@@ -1,5 +1,21 @@
 namespace gastos
 
+priv fn rodar(args: Vec<str>) -> str needs { std.sys.Fs } fails { cli.Usage, std.sys.IoError, Erro } {
+    executar(cli.parse<Comando>(args)?, "g.json", "2026-12-24")?
+}
+
+/// A mensagem de erro que a pessoa veria, ou "" se o comando deu certo.
+priv fn erro_de(args: Vec<str>) -> str needs { std.sys.Fs } {
+    try {
+        let _ = rodar(args)?
+        ""
+    } catch {
+        Erro { mensagem } => mensagem,
+        std.sys.IoError { .. } => "io",
+        _ => "uso",
+    }
+}
+
 priv fn recusa(texto: str) -> bool { (try { ler_valor(texto)? }).is_err() }
 
 test "lê valores em reais" {
@@ -20,4 +36,26 @@ test "formatar e ler são inversos" (seed: u64, mut random: std.Tape) {
     let centavos: u64 = random.pick(100_000_000) + 1
     let texto: str = formatar(centavos).replace("R$$ ", "").replace(".", "")
     assert ler_valor(texto)? == centavos
+}
+
+test "adiciona, filtra, resume e remove" {
+    provide { std.sys.MemFs } {
+        assert rodar(["list"])? == "Nenhum gasto encontrado.\n"
+        let _ = rodar(["add", "25,90", "almoço", "-c", "comida"])?
+        let _ = rodar(["add", "100", "ônibus", "-c", "transporte", "-d", "2026-11-02"])?
+        let _ = rodar(["add", "10", "café", "-c", "comida"])?
+
+        let tudo: str = rodar(["list"])?
+        assert tudo.contains("almoço") && tudo.contains("Total: R$$ 135,90")
+        assert !rodar(["list", "-c", "comida"])?.contains("ônibus")
+        assert rodar(["list", "-m", "2026-11"])?.contains("Total: R$$ 100,00")
+
+        let resumo: str = rodar(["resumo"])?
+        assert resumo.starts_with("transporte")
+        assert resumo.contains("R$$ 35,90")
+
+        let _ = rodar(["rm", "1"])?
+        assert rodar(["list"])?.contains("Total: R$$ 110,00")
+        assert erro_de(["rm", "99"]) == "não existe gasto com id 99"
+    }
 }
